@@ -11,8 +11,8 @@ android {
         applicationId = "com.lotus.homt"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 8
+        versionName = "1.7"
     }
     // Signing rilis dari environment CI (GitHub Secrets). Tanpa env ini,
     // build release tidak ditandatangani — build debug tidak terpengaruh.

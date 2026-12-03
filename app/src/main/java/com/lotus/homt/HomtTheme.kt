@@ -20,7 +20,8 @@ enum class HomtTheme(
     val nativeMsg: Int,
     val accent: Int,
     val lightBars: Boolean,
-    val cssVars: String
+    val cssVars: String,
+    val extraCss: String = ""
 ) {
     LOTUS(
         "Bawaan (Lotus Dark)",
@@ -34,7 +35,9 @@ enum class HomtTheme(
         Color.parseColor("#9CA3AF"), Color.parseColor("#06B6D4"),
         false,
         "--bg-0:#000000;--bg-1:#050505;--bg-2:#0a0a0a;--bg-3:#161616;" +
-            "--border:rgba(255,255,255,0.10);--shadow-card:none;--shadow-glow:none;"
+            "--border:rgba(255,255,255,0.10);--shadow-card:none;--shadow-glow:none;",
+        ".topbar{background:rgba(0,0,0,0.95)!important}" +
+            ".bottom-nav{background:rgba(0,0,0,0.97)!important}"
     ),
     TERANG(
         "Terang (Siang Lapangan)",
@@ -48,7 +51,11 @@ enum class HomtTheme(
             "--text-0:#0f172a;--text-1:#475569;--text-2:#64748b;" +
             "--status-open:#dc2626;--status-inprogress:#d97706;--status-waiting:#7c3aed;" +
             "--status-resolved:#2563eb;--status-closed:#059669;" +
-            "--shadow-card:0 4px 24px rgba(15,23,42,0.10);--shadow-glow:none;"
+            "--shadow-card:0 4px 24px rgba(15,23,42,0.10);--shadow-glow:none;",
+        ".topbar-brand{color:#ffffff!important}" +
+            ".bottom-nav .nav-item{color:#94a3b8!important}" +
+            ".bottom-nav .nav-item.active{color:#60a5fa!important}" +
+            ".metric-icon{opacity:0.35!important}"
     ),
     KONTRAS(
         "Kontras Tinggi (Anti Silau)",
@@ -62,7 +69,9 @@ enum class HomtTheme(
             "--text-0:#ffffff;--text-1:#e8e8e8;--text-2:#c8c8c8;" +
             "--status-open:#f87171;--status-inprogress:#fbbf24;--status-waiting:#c4b5fd;" +
             "--status-resolved:#60a5fa;--status-closed:#34d399;" +
-            "--shadow-card:none;--shadow-glow:none;"
+            "--shadow-card:none;--shadow-glow:none;",
+        ".topbar{background:rgba(0,0,0,0.95)!important}" +
+            ".bottom-nav{background:rgba(0,0,0,0.97)!important}"
     );
 
     /** JS yang memasang/mengosongkan override CSS tema di halaman web. */
@@ -70,7 +79,7 @@ enum class HomtTheme(
         "(function(){var s=document.getElementById('homt-theme');" +
             "if(!s){s=document.createElement('style');s.id='homt-theme';" +
             "document.head.appendChild(s);}s.textContent='" +
-            (if (cssVars.isEmpty()) "" else ":root{$cssVars}") + "';})();"
+            (if (cssVars.isEmpty()) "" else ":root{$cssVars}") + extraCss + "';})();"
 
     companion object {
         fun fromName(name: String?): HomtTheme =

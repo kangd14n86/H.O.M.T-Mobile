@@ -1,3 +1,6 @@
+## v1.7
+- Perbaikan tema Terang: tulisan brand "H.O.M.T" di topbar kini putih (sebelumnya hitam di atas topbar gelap sehingga tidak terlihat), item navigasi bawah lebih terbaca, dan ikon watermark kartu lebih tegas. Tema AMOLED & Kontras Tinggi: topbar dan navigasi bawah ikut hitam pekat.
+
 ## v1.6
 - Pilihan tema aplikasi (tombol 🎨 di topbar sesudah login): Bawaan (Lotus Dark), AMOLED (hitam pekat, hemat baterai), Terang (Siang Lapangan — latar terang agar terbaca di bawah sinar matahari), dan Kontras Tinggi (Anti Silau). Tema mengubah tampilan web dan native serempak dan tersimpan untuk pembukaan berikutnya.
 
