@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">H.O.M.T</string>
+    <string name="offline_title">Tidak ada koneksi internet</string>
+    <string name="offline_msg">Data kerusakan tidak dapat dimuat sampai internet tersambung kembali.</string>
+    <string name="retry">Coba lagi</string>
+    <string name="update_title">Update tersedia</string>
+    <string name="update_now">Update sekarang</string>
+    <string name="update_later">Nanti</string>
+    <string name="downloading">Mengunduh update…</string>
+</resources>

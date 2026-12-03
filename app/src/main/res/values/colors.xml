@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sama dengan theme-color & variabel CSS H.O.M.T web -->
+    <color name="homt_bg">#060B18</color>
+    <color name="homt_card">#0D1320</color>
+    <color name="homt_text">#F0F4FF</color>
+    <color name="homt_muted">#94A3B8</color>
+    <color name="homt_accent">#06B6D4</color>
+    <color name="ic_launcher_background">#060B18</color>
+</resources>

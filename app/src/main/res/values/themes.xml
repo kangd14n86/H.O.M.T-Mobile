@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Homt" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/homt_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Homt.Main</item>
+    </style>
+
+    <style name="Theme.Homt.Main" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/homt_bg</item>
+        <item name="android:statusBarColor">@color/homt_bg</item>
+        <item name="android:navigationBarColor">@color/homt_bg</item>
+        <item name="android:textColorPrimary">@color/homt_text</item>
+        <item name="android:colorAccent">@color/homt_accent</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+</resources>
