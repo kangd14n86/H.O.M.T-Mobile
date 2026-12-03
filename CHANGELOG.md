@@ -1,3 +1,6 @@
+## v1.6
+- Pilihan tema aplikasi (tombol 🎨 di topbar sesudah login): Bawaan (Lotus Dark), AMOLED (hitam pekat, hemat baterai), Terang (Siang Lapangan — latar terang agar terbaca di bawah sinar matahari), dan Kontras Tinggi (Anti Silau). Tema mengubah tampilan web dan native serempak dan tersimpan untuk pembukaan berikutnya.
+
 ## v1.5
 - Kunci aplikasi biometrik: saat aplikasi dibuka, verifikasi sidik jari / wajah / PIN perangkat diminta sebelum isi H.O.M.T ditampilkan (kunci otomatis lagi bila aplikasi ditinggalkan di latar lebih dari 2 menit). Perangkat tanpa biometrik/PIN terdaftar tidak dikunci agar tidak terkunci permanen.
 

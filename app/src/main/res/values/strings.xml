@@ -14,4 +14,6 @@
     <string name="lock_prompt_title">Buka kunci H.O.M.T</string>
     <string name="lock_prompt_subtitle">Gunakan sidik jari, wajah, atau PIN perangkat Anda</string>
     <string name="lock_cancel">Batal</string>
+    <string name="theme_title">Pilih Tema</string>
+    <string name="theme_applied">Tema: %1$s</string>
 </resources>

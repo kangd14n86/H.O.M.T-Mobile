@@ -40,6 +40,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -63,8 +64,10 @@ import java.io.File
  */
 class MainActivity : FragmentActivity() {
 
+    private lateinit var root: FrameLayout
     private lateinit var webView: WebView
     private lateinit var progress: ProgressBar
+    private var theme: HomtTheme = HomtTheme.LOTUS
     private lateinit var errorPanel: LinearLayout
     private lateinit var lockPanel: LinearLayout
     private var unlocked = false
@@ -101,8 +104,11 @@ class MainActivity : FragmentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        val bg = Color.parseColor("#060B18")
-        val root = FrameLayout(this).apply { setBackgroundColor(bg) }
+        theme = HomtTheme.fromName(
+            getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_THEME, null)
+        )
+        val bg = theme.nativeBg
+        root = FrameLayout(this).apply { setBackgroundColor(bg) }
 
         webView = WebView(this).apply {
             layoutParams = FrameLayout.LayoutParams(
@@ -122,13 +128,14 @@ class MainActivity : FragmentActivity() {
         }
         root.addView(progress)
 
-        errorPanel = buildErrorPanel(bg)
+        errorPanel = buildErrorPanel(theme)
         root.addView(errorPanel)
 
-        lockPanel = buildLockPanel(bg)
+        lockPanel = buildLockPanel(theme)
         root.addView(lockPanel)
 
         setContentView(root)
+        applyWindowColors(theme)
 
         // Kunci biometrik: isi WebView disembunyikan sampai verifikasi lolos.
         if (lockRequired()) {
@@ -175,6 +182,9 @@ class MainActivity : FragmentActivity() {
                 // Pasang gesture swipe + penangkap unduhan blob (idempoten di JS).
                 view.evaluateJavascript(SWIPE_JS, null)
                 view.evaluateJavascript(EXPORT_JS, null)
+                // Terapkan tema tersimpan + tombol pemilih tema di topbar web.
+                view.evaluateJavascript(theme.cssJs(), null)
+                view.evaluateJavascript(THEME_BUTTON_JS, null)
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -321,6 +331,62 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    // ── Tema ─────────────────────────────────────────────────────────
+    fun showThemeDialog() {
+        val themes = HomtTheme.values()
+        val labels = themes.map { it.label }.toTypedArray()
+        val checked = themes.indexOf(theme)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.theme_title)
+            .setSingleChoiceItems(labels, checked) { dialog, which ->
+                applyTheme(themes[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.lock_cancel, null)
+            .show()
+    }
+
+    private fun applyTheme(newTheme: HomtTheme) {
+        theme = newTheme
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putString(PREF_THEME, newTheme.name).apply()
+        applyWindowColors(newTheme)
+        if (::root.isInitialized) root.setBackgroundColor(newTheme.nativeBg)
+        if (::webView.isInitialized) {
+            webView.setBackgroundColor(newTheme.nativeBg)
+            webView.evaluateJavascript(newTheme.cssJs(), null)
+        }
+        if (::progress.isInitialized) {
+            progress.progressTintList =
+                android.content.res.ColorStateList.valueOf(newTheme.accent)
+        }
+        // Bangun ulang panel agar warnanya mengikuti tema.
+        if (::root.isInitialized) {
+            if (::errorPanel.isInitialized) {
+                val wasVisible = errorPanel.visibility == View.VISIBLE
+                root.removeView(errorPanel)
+                errorPanel = buildErrorPanel(newTheme)
+                if (wasVisible) errorPanel.visibility = View.VISIBLE
+                root.addView(errorPanel)
+            }
+            if (::lockPanel.isInitialized) {
+                root.removeView(lockPanel)
+                lockPanel = buildLockPanel(newTheme)
+                if (!unlocked) lockPanel.visibility = View.VISIBLE
+                root.addView(lockPanel)
+            }
+        }
+        Toast.makeText(this, getString(R.string.theme_applied, newTheme.label), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun applyWindowColors(t: HomtTheme) {
+        window.statusBarColor = t.nativeBg
+        window.navigationBarColor = t.nativeBg
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = t.lightBars
+        controller.isAppearanceLightNavigationBars = t.lightBars
+    }
+
     // ── Kunci biometrik ──────────────────────────────────────────────
     // Aktif hanya bila perangkat punya biometrik / PIN terdaftar; tanpa
     // itu aplikasi tidak dikunci (menghindari terkunci permanen).
@@ -338,11 +404,11 @@ class MainActivity : FragmentActivity() {
         return result == BiometricManager.BIOMETRIC_SUCCESS
     }
 
-    private fun buildLockPanel(bg: Int): LinearLayout {
+    private fun buildLockPanel(t: HomtTheme): LinearLayout {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(bg)
+            setBackgroundColor(t.nativeBg)
             setPadding(dp(32), dp(32), dp(32), dp(32))
             visibility = View.GONE
             layoutParams = FrameLayout.LayoutParams(
@@ -355,13 +421,13 @@ class MainActivity : FragmentActivity() {
         })
         panel.addView(TextView(this).apply {
             text = getString(R.string.lock_title)
-            setTextColor(Color.parseColor("#F0F9FF"))
+            setTextColor(t.nativeTitle)
             textSize = 18f
             gravity = Gravity.CENTER
         })
         panel.addView(TextView(this).apply {
             text = getString(R.string.lock_msg)
-            setTextColor(Color.parseColor("#94A3B8"))
+            setTextColor(t.nativeMsg)
             textSize = 13f
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
@@ -426,11 +492,11 @@ class MainActivity : FragmentActivity() {
         showBiometricPrompt()
     }
 
-    private fun buildErrorPanel(bg: Int): LinearLayout {
+    private fun buildErrorPanel(t: HomtTheme): LinearLayout {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(bg)
+            setBackgroundColor(t.nativeBg)
             setPadding(dp(32), dp(32), dp(32), dp(32))
             visibility = View.GONE
             layoutParams = FrameLayout.LayoutParams(
@@ -443,13 +509,13 @@ class MainActivity : FragmentActivity() {
         })
         panel.addView(TextView(this).apply {
             text = getString(R.string.offline_title)
-            setTextColor(Color.parseColor("#F0F9FF"))
+            setTextColor(t.nativeTitle)
             textSize = 18f
             gravity = Gravity.CENTER
         })
         panel.addView(TextView(this).apply {
             text = getString(R.string.offline_msg)
-            setTextColor(Color.parseColor("#94A3B8"))
+            setTextColor(t.nativeMsg)
             textSize = 13f
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
@@ -575,6 +641,13 @@ class MainActivity : FragmentActivity() {
         const val ADMIN_URL = "https://lotus-garden-hotel.github.io/RDV/H_O_M_T.html"
         const val REQ_NOTIF = 2002
         const val RELOCK_AFTER_MS = 120_000L // kunci ulang sesudah 2 menit di latar
+        const val PREFS = "homt_prefs"
+        const val PREF_THEME = "theme"
+
+        // Tombol pemilih tema di topbar web, di samping tombol keluar.
+        // Topbar baru ada sesudah login (SPA tanpa reload), jadi pemasangan
+        // dicoba berkala sampai berhasil.
+        const val THEME_BUTTON_JS = "(function(){if(window.__homtThemeBtn)return;window.__homtThemeBtn=1;var n=0;var t=setInterval(function(){n++;var a=document.querySelector('.topbar-actions');if(a&&!a.querySelector('.homt-theme-btn')){var b=document.createElement('div');b.className='icon-btn homt-theme-btn';b.title='Tema';b.textContent='\uD83C\uDFA8';b.style.cssText='display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer';b.onclick=function(){if(window.HomtNative&&window.HomtNative.openThemeSettings)window.HomtNative.openThemeSettings();};a.insertBefore(b,a.firstChild);}if(n>120)clearInterval(t);},1000);})();"
 
         // Gesture swipe kanan/kiri -> pindah halaman sesuai urutan tab bawah
         // dan hak role (ROLE_ACCESS) di web. Diabaikan saat modal/lightbox

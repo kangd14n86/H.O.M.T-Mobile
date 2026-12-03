@@ -24,6 +24,12 @@ import java.io.FileOutputStream
  */
 class HomtBridge(private val ctx: Context) {
 
+    /** Dipanggil tombol tema (🎨) di topbar web untuk membuka pemilih tema native. */
+    @JavascriptInterface
+    fun openThemeSettings() {
+        (ctx as? MainActivity)?.let { act -> act.runOnUiThread { act.showThemeDialog() } }
+    }
+
     @JavascriptInterface
     fun saveFile(dataUrl: String?, fileName: String?, mimeType: String?) {
         try {
