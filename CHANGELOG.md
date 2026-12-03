@@ -1,3 +1,6 @@
+## v1.5
+- Kunci aplikasi biometrik: saat aplikasi dibuka, verifikasi sidik jari / wajah / PIN perangkat diminta sebelum isi H.O.M.T ditampilkan (kunci otomatis lagi bila aplikasi ditinggalkan di latar lebih dari 2 menit). Perangkat tanpa biometrik/PIN terdaftar tidak dikunci agar tidak terkunci permanen.
+
 ## v1.4
 - Pemeriksa update diperkuat: cek update kini menunggu 8 detik setelah aplikasi dibuka (jaringan sering belum siap tepat saat cold start) dan mencoba lagi sekali setelah 25 detik bila belum ada hasil. Sebelumnya cek yang gagal karena jaringan belum siap hilang diam-diam tanpa dialog.
 

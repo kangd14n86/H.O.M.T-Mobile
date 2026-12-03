@@ -35,11 +35,14 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -58,11 +61,15 @@ import java.io.File
  * halaman (dashboard/report/defects/projects/analytics sesuai role),
  * cek update GitHub Releases.
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     private lateinit var webView: WebView
     private lateinit var progress: ProgressBar
     private lateinit var errorPanel: LinearLayout
+    private lateinit var lockPanel: LinearLayout
+    private var unlocked = false
+    private var backgroundedAt = 0L
+    private var updateCheckStarted = false
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var lastBackMs = 0L
     private var cameraUri: Uri? = null
@@ -118,7 +125,19 @@ class MainActivity : ComponentActivity() {
         errorPanel = buildErrorPanel(bg)
         root.addView(errorPanel)
 
+        lockPanel = buildLockPanel(bg)
+        root.addView(lockPanel)
+
         setContentView(root)
+
+        // Kunci biometrik: isi WebView disembunyikan sampai verifikasi lolos.
+        if (lockRequired()) {
+            webView.visibility = View.INVISIBLE
+            lockPanel.visibility = View.VISIBLE
+            window.decorView.post { if (!unlocked) showBiometricPrompt() }
+        } else {
+            unlocked = true
+        }
 
         with(webView.settings) {
             javaScriptEnabled = true
@@ -266,6 +285,15 @@ class MainActivity : ComponentActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (!unlocked) {
+                    val nowLocked = System.currentTimeMillis()
+                    if (nowLocked - lastBackMs < 2000L) finish()
+                    else {
+                        lastBackMs = nowLocked
+                        Toast.makeText(this@MainActivity, "Geser sekali lagi untuk keluar", Toast.LENGTH_SHORT).show()
+                    }
+                    return
+                }
                 if (::webView.isInitialized && webView.canGoBack()) {
                     webView.goBack()
                     lastBackMs = 0L
@@ -284,10 +312,118 @@ class MainActivity : ComponentActivity() {
 
         if (savedInstanceState == null) {
             webView.loadUrl(ADMIN_URL)
-            checkUpdate()
+            if (unlocked) {
+                updateCheckStarted = true
+                checkUpdate()
+            }
         } else {
             webView.restoreState(savedInstanceState)
         }
+    }
+
+    // ── Kunci biometrik ──────────────────────────────────────────────
+    // Aktif hanya bila perangkat punya biometrik / PIN terdaftar; tanpa
+    // itu aplikasi tidak dikunci (menghindari terkunci permanen).
+    @Suppress("DEPRECATION")
+    private fun lockRequired(): Boolean {
+        val manager = BiometricManager.from(this)
+        val result = if (Build.VERSION.SDK_INT >= 30) {
+            manager.canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            )
+        } else {
+            manager.canAuthenticate()
+        }
+        return result == BiometricManager.BIOMETRIC_SUCCESS
+    }
+
+    private fun buildLockPanel(bg: Int): LinearLayout {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(bg)
+            setPadding(dp(32), dp(32), dp(32), dp(32))
+            visibility = View.GONE
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        panel.addView(ImageView(this).apply {
+            setImageResource(R.mipmap.ic_launcher)
+            layoutParams = LinearLayout.LayoutParams(dp(84), dp(84)).apply { bottomMargin = dp(16) }
+        })
+        panel.addView(TextView(this).apply {
+            text = getString(R.string.lock_title)
+            setTextColor(Color.parseColor("#F0F9FF"))
+            textSize = 18f
+            gravity = Gravity.CENTER
+        })
+        panel.addView(TextView(this).apply {
+            text = getString(R.string.lock_msg)
+            setTextColor(Color.parseColor("#94A3B8"))
+            textSize = 13f
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(8); bottomMargin = dp(20) }
+        })
+        panel.addView(Button(this).apply {
+            text = getString(R.string.lock_button)
+            setOnClickListener { showBiometricPrompt() }
+        })
+        return panel
+    }
+
+    private fun showBiometricPrompt() {
+        val prompt = BiometricPrompt(
+            this,
+            ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    unlock()
+                }
+                // Gagal/error: tetap terkunci; pengguna bisa coba lagi
+                // lewat tombol di panel kunci.
+            }
+        )
+        val builder = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.lock_prompt_title))
+            .setSubtitle(getString(R.string.lock_prompt_subtitle))
+        if (Build.VERSION.SDK_INT >= 30) {
+            builder.setAllowedAuthenticators(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            )
+        } else {
+            builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+                .setNegativeButtonText(getString(R.string.lock_cancel))
+        }
+        try {
+            prompt.authenticate(builder.build())
+        } catch (e: Exception) {
+            // Prompt tidak bisa ditampilkan (mis. konfigurasi perangkat):
+            // jangan sampai pengguna terkunci permanen.
+            unlock()
+        }
+    }
+
+    private fun unlock() {
+        unlocked = true
+        backgroundedAt = 0L
+        if (::lockPanel.isInitialized) lockPanel.visibility = View.GONE
+        if (::webView.isInitialized) webView.visibility = View.VISIBLE
+        if (!updateCheckStarted) {
+            updateCheckStarted = true
+            checkUpdate()
+        }
+    }
+
+    private fun lockNow() {
+        unlocked = false
+        if (::webView.isInitialized) webView.visibility = View.INVISIBLE
+        if (::lockPanel.isInitialized) lockPanel.visibility = View.VISIBLE
+        showBiometricPrompt()
     }
 
     private fun buildErrorPanel(bg: Int): LinearLayout {
@@ -409,6 +545,19 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onStop() {
+        super.onStop()
+        if (unlocked) backgroundedAt = System.currentTimeMillis()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (unlocked && backgroundedAt > 0L &&
+            System.currentTimeMillis() - backgroundedAt > RELOCK_AFTER_MS) {
+            lockNow()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         if (::webView.isInitialized) webView.onResume()
@@ -425,6 +574,7 @@ class MainActivity : ComponentActivity() {
         const val ADMIN_HOST = "lotus-garden-hotel.github.io"
         const val ADMIN_URL = "https://lotus-garden-hotel.github.io/RDV/H_O_M_T.html"
         const val REQ_NOTIF = 2002
+        const val RELOCK_AFTER_MS = 120_000L // kunci ulang sesudah 2 menit di latar
 
         // Gesture swipe kanan/kiri -> pindah halaman sesuai urutan tab bawah
         // dan hak role (ROLE_ACCESS) di web. Diabaikan saat modal/lightbox

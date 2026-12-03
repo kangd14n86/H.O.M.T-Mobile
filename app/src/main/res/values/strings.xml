@@ -8,4 +8,10 @@
     <string name="update_now">Update sekarang</string>
     <string name="update_later">Nanti</string>
     <string name="downloading">Mengunduh update…</string>
+    <string name="lock_title">H.O.M.T Terkunci</string>
+    <string name="lock_msg">Verifikasi sidik jari, wajah, atau PIN perangkat untuk melanjutkan.</string>
+    <string name="lock_button">Buka Kunci</string>
+    <string name="lock_prompt_title">Buka kunci H.O.M.T</string>
+    <string name="lock_prompt_subtitle">Gunakan sidik jari, wajah, atau PIN perangkat Anda</string>
+    <string name="lock_cancel">Batal</string>
 </resources>

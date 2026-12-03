@@ -11,8 +11,8 @@ android {
         applicationId = "com.lotus.homt"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
     }
     // Signing rilis dari environment CI (GitHub Secrets). Tanpa env ini,
     // build release tidak ditandatangani — build debug tidak terpengaruh.
@@ -51,4 +51,6 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.2")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+    implementation("androidx.biometric:biometric:1.1.0")
 }
