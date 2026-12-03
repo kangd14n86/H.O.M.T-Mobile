@@ -1,3 +1,7 @@
+## v1.3
+- Rilis pembuktian update otomatis: aplikasi v1.2 akan menawarkan update ke versi ini lewat GitHub Releases.
+- Kompatibel dengan web H.O.M.T terbaru (sw homt-v2.11): perbaikan Export PDF di aplikasi Android — blob PDF kini dikirim langsung ke jembatan native (HomtNative) dan export menunggu library jsPDF siap; Export Excel tidak berubah (sudah terverifikasi).
+
 ## v1.2
 - Penyamaan versi dengan APK WebView (smali) v1.1: seluruh fitur terakhir sudah sejajar — back 2x keluar, swipe antar halaman sesuai role, file chooser galeri/kamera, jembatan export PDF/Excel ke folder Download + notifikasi, unduhan http/https via DownloadManager, izin notifikasi Android 13+.
 - Kompatibel dengan web H.O.M.T terbaru (sw homt-v2.10): perbaikan banner sesi UNAUTHORIZED, filter kartu dashboard, label role IT — semuanya sisi web, dimuat otomatis oleh WebView tanpa perubahan native.
