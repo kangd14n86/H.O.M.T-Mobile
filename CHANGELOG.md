@@ -1,3 +1,6 @@
+## v1.4
+- Pemeriksa update diperkuat: cek update kini menunggu 8 detik setelah aplikasi dibuka (jaringan sering belum siap tepat saat cold start) dan mencoba lagi sekali setelah 25 detik bila belum ada hasil. Sebelumnya cek yang gagal karena jaringan belum siap hilang diam-diam tanpa dialog.
+
 ## v1.3
 - Rilis pembuktian update otomatis: aplikasi v1.2 akan menawarkan update ke versi ini lewat GitHub Releases.
 - Kompatibel dengan web H.O.M.T terbaru (sw homt-v2.11): perbaikan Export PDF di aplikasi Android — blob PDF kini dikirim langsung ke jembatan native (HomtNative) dan export menunggu library jsPDF siap; Export Excel tidak berubah (sudah terverifikasi).

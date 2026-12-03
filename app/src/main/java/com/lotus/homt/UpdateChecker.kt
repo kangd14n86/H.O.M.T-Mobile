@@ -2,6 +2,7 @@ package com.lotus.homt
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -25,7 +26,8 @@ import java.net.URL
  */
 object UpdateChecker {
     // Ganti bila nama repo berbeda.
-    const val GITHUB_REPO = "kangd14n86/build-homt"
+    const val GITHUB_REPO = "kangd14n86/H.O.M.T-Mobile"
+    private const val TAG = "HomtUpdate"
 
     data class UpdateInfo(
         val versionName: String,
@@ -40,6 +42,7 @@ object UpdateChecker {
         conn.readTimeout = 15_000
         conn.setRequestProperty("Accept", "application/vnd.github+json")
         conn.setRequestProperty("User-Agent", "LotusHOMT/${BuildConfig.VERSION_NAME}")
+        Log.d(TAG, "GET $url -> HTTP ${conn.responseCode}")
         return conn.inputStream.bufferedReader().use { it.readText() }
     }
 
@@ -68,8 +71,9 @@ object UpdateChecker {
             code > 0 -> code > BuildConfig.VERSION_CODE
             else -> compareVersions(tag, BuildConfig.VERSION_NAME) > 0
         }
+        Log.d(TAG, "tag=$tag code=$code current=${BuildConfig.VERSION_CODE} newer=$newer apk=${apkUrl.isNotBlank()}")
         if (newer) UpdateInfo(tag.ifBlank { "?" }, code, changelog.ifBlank { "(tanpa catatan)" }, apkUrl) else null
-    }.getOrNull()
+    }.onFailure { Log.d(TAG, "check gagal: ${it.javaClass.simpleName}: ${it.message}") }.getOrNull()
 
     private fun compareVersions(a: String, b: String): Int {
         val pa = a.split(".").map { it.toIntOrNull() ?: 0 }

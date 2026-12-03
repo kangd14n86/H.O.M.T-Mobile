@@ -42,6 +42,7 @@ import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -354,12 +355,22 @@ class MainActivity : ComponentActivity() {
 
     private fun checkUpdate() {
         CoroutineScope(Dispatchers.IO).launch {
-            val info = UpdateChecker.check() ?: return@launch
+            // Jaringan sering belum siap tepat saat aplikasi dibuka (WiFi baru
+            // menyambung / HP baru bangun) sehingga cek pertama gagal diam-diam.
+            // Beri jeda agar jaringan stabil, lalu coba lagi sekali bila belum
+            // ada hasil.
+            delay(8_000)
+            var info = UpdateChecker.check()
+            if (info == null) {
+                delay(25_000)
+                info = UpdateChecker.check()
+            }
+            val found = info ?: return@launch
             withContext(Dispatchers.Main) {
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("${getString(R.string.update_title)}: v${info.versionName}")
-                    .setMessage(info.changelog)
-                    .setPositiveButton(R.string.update_now) { _, _ -> downloadUpdate(info) }
+                    .setTitle("${getString(R.string.update_title)}: v${found.versionName}")
+                    .setMessage(found.changelog)
+                    .setPositiveButton(R.string.update_now) { _, _ -> downloadUpdate(found) }
                     .setNegativeButton(R.string.update_later, null)
                     .show()
             }
