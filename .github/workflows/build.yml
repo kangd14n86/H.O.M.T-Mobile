@@ -9,6 +9,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip source changes (bila ada)
+        run: |
+          shopt -s nullglob
+          zips=(HOMT-*-source-changes.zip)
+          if [ ${#zips[@]} -gt 0 ]; then
+            latest=$(ls -t "${zips[@]}" | head -1)
+            echo "Mengekstrak $latest"
+            unzip -o "$latest"
+          else
+            echo "Tidak ada zip source changes, build dari source repo."
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
