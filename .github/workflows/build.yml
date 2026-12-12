@@ -14,7 +14,7 @@ jobs:
           shopt -s nullglob
           zips=(HOMT-*-source-changes.zip)
           if [ ${#zips[@]} -gt 0 ]; then
-            latest=$(ls -t "${zips[@]}" | head -1)
+            latest=$(printf "%s\n" "${zips[@]}" | sort -V | tail -1)
             echo "Mengekstrak $latest"
             unzip -o "$latest"
           else
